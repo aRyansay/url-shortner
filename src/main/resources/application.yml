@@ -1,0 +1,60 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: url-shortener
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:shortener}
+    username: ${DB_USER:shortener}
+    password: ${DB_PASSWORD:shortener}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+    # Let Hibernate create/update the schema first, then run data.sql to seed it.
+    defer-datasource-initialization: true
+
+  sql:
+    init:
+      mode: always
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /api-docs
+
+# Custom application settings
+app:
+  base-url: ${BASE_URL:http://localhost:8080}
+  id-generator:
+    # unique per running instance (0-1023) - override via env var in each deployed instance
+    machine-id: ${MACHINE_ID:1}
+  cache:
+    ttl-seconds: 86400          # 24h - how long a resolved link stays cached in Redis
+  link:
+    default-expiry-days: 365    # links with no explicit expiry live for 1 year
+    max-alias-length: 20
+    min-alias-length: 3
+    reserved-aliases: api,health,actuator,admin,www,swagger-ui,api-docs,shorten,static,favicon.ico
+  rate-limit:
+    capacity: 20                # max create-link requests
+    window-seconds: 60          # per this many seconds
